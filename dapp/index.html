@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Blockchain DApp</title>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@1.7.5/dist/web3.min.js"></script>
+
+</head>
+
+<body>
+
+<h2>Simple Blockchain DApp</h2>
+
+<button onclick="createBlock()">Create Transaction (Block)</button>
+
+<p id="count">Blocks: 0</p>
+
+<p id="status">Connecting...</p>
+
+<script>
+
+let web3;
+let contract;
+
+let contractAddress = "0x238128d62A6c3F4B02B7f84b6683Bace8b52DFC4";
+
+let abi = [
+ {
+  "inputs": [],
+  "name": "blockCount",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "createBlock",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ }
+];
+
+async function loadWeb3(){
+ if(window.ethereum){
+  web3 = new Web3(window.ethereum);
+  await window.ethereum.request({ method: 'eth_requestAccounts' });
+  document.getElementById("status").innerText = "MetaMask Connected";
+ } else {
+  alert("Please install MetaMask");
+ }
+}
+
+async function loadContract(){
+ contract = new web3.eth.Contract(abi, contractAddress);
+}
+
+async function loadCount(){
+ const count = await contract.methods.blockCount().call();
+ document.getElementById("count").innerText = "Blocks: " + count;
+}
+
+async function createBlock(){
+
+ if(!contract){
+  alert("Contract not loaded yet");
+  return;
+ }
+
+ const accounts = await web3.eth.getAccounts();
+
+ await contract.methods.createBlock().send({
+  from: accounts[0]
+ });
+
+ document.getElementById("status").innerText =
+ "Transaction Sent → New Block Created";
+
+ await loadCount();
+
+}  // ✅ missing bracket fixed here
+
+async function start(){
+ await loadWeb3();
+ await loadContract();
+ await loadCount();
+}
+
+start();
+
+</script>
+
+</body>
+</html>
